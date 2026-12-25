@@ -9,9 +9,9 @@ import { csrfGuard } from './middlewares/csrfGuard.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
 import { createApiLimiter } from './middlewares/rateLimit.js';
-import { apiRouter } from './routes/index.js';
+import { createApiRouter } from './routes/index.js';
 
-export function createApp({ apiLimit } = {}) {
+export function createApp({ apiLimit, authLimit, refreshLimit } = {}) {
   const app = express();
 
   // Behind a host's proxy the real client IP is in X-Forwarded-For. Without a proxy,
@@ -32,7 +32,7 @@ export function createApp({ apiLimit } = {}) {
   app.use(express.json({ limit: '16kb' }));
   app.use(cookieParser());
   app.use(csrfGuard);
-  app.use('/api/v1', createApiLimiter(apiLimit), apiRouter);
+  app.use('/api/v1', createApiLimiter(apiLimit), createApiRouter({ authLimit, refreshLimit }));
   app.use(notFound); // reached only when no route matched
   app.use(errorHandler); // last, so every error above ends up here
 

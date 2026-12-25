@@ -1,0 +1,55 @@
+### ApplyTrail API. Open with the VS Code "REST Client" extension; it keeps cookies between calls.
+### The account below is a local test account only.
+@base = http://localhost:8000/api/v1
+
+### Health
+GET {{base}}/health
+
+### Register (201, sets the at and rt cookies)
+POST {{base}}/auth/register
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "name": "Test User", "email": "test@example.com", "password": "local-test-1" }
+
+### Login
+POST {{base}}/auth/login
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "email": "test@example.com", "password": "local-test-1" }
+
+### Who am I
+GET {{base}}/auth/me
+
+### Change name
+PATCH {{base}}/auth/me
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "name": "New Name" }
+
+### Refresh (rotates both cookies)
+POST {{base}}/auth/refresh
+X-Requested-With: ApplyTrail
+
+### Logout (clears both cookies)
+POST {{base}}/auth/logout
+X-Requested-With: ApplyTrail
+
+### A validation failure (400)
+POST {{base}}/auth/register
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "name": "A", "email": "not-an-email", "password": "short" }
+
+### Without a session (401). Run after Logout.
+GET {{base}}/auth/me
+
+### Delete the test account (sign in first)
+DELETE {{base}}/auth/me
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "password": "local-test-1" }

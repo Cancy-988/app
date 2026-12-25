@@ -21,3 +21,5 @@ function createLimiter(limit) {
 
 export const createApiLimiter = (limit = 300) => createLimiter(limit);
 export const createAuthLimiter = (limit = 10) => createLimiter(limit);
+// Separate and looser: a signed-in browser refreshes on its own, and that must not block a login.
+export const createRefreshLimiter = (limit = 30) => createLimiter(limit);

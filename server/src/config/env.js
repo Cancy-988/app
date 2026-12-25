@@ -19,6 +19,11 @@ const envSchema = z
     JWT_REFRESH_SECRET: z.string().min(1),
     ACCESS_TOKEN_TTL: duration.default('15m'),
     REFRESH_TOKEN_TTL: duration.default('7d'),
+    // "true" only when the client and the API are deployed on different sites.
+    CROSS_SITE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
     CLIENT_ORIGIN: z.url().transform((value) => new URL(value).origin),
   })
   .superRefine((values, context) => {

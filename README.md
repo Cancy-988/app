@@ -121,7 +121,7 @@ Design decisions:
 You need Node.js 20.19 or newer and MongoDB (local, or a MongoDB Atlas connection string).
 
 ```bash
-git clone https://github.com/Cancy-988/app.git applytrail
+git clone https://github.com/Cancy-988/Applytrail-Frigga-.git applytrail
 cd applytrail
 npm run install:all
 cp server/.env.example server/.env

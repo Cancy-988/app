@@ -53,3 +53,51 @@ Content-Type: application/json
 X-Requested-With: ApplyTrail
 
 { "password": "local-test-1" }
+
+### ---- Applications (sign in first) ----
+
+### Create (201). Copy data.id into @id below.
+POST {{base}}/applications
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "company": "Acme Cloud", "role": "Backend intern", "workMode": "hybrid" }
+
+@id = paste-the-id-here
+
+### List with search, filters and sorting
+GET {{base}}/applications?q=acme&status=applied,interviewing&sort=company&page=1&limit=10
+
+### One application
+GET {{base}}/applications/{{id}}
+
+### Edit
+PATCH {{base}}/applications/{{id}}
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "notes": "HR call went well.", "nextFollowUpOn": "2026-12-31" }
+
+### Add an interview (moves the status to interviewing). Copy the interview id below.
+POST {{base}}/applications/{{id}}/interviews
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "round": "Technical round 1", "type": "video", "scheduledAt": "2026-12-30T16:00:00+05:30" }
+
+@interviewId = paste-the-interview-id-here
+
+### Record the outcome
+PATCH {{base}}/applications/{{id}}/interviews/{{interviewId}}
+Content-Type: application/json
+X-Requested-With: ApplyTrail
+
+{ "outcome": "passed" }
+
+### Remove the interview
+DELETE {{base}}/applications/{{id}}/interviews/{{interviewId}}
+X-Requested-With: ApplyTrail
+
+### Delete the application
+DELETE {{base}}/applications/{{id}}
+X-Requested-With: ApplyTrail

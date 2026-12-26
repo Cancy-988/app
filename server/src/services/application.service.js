@@ -5,6 +5,7 @@ import { Application } from '../models/application.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { todayUTC } from '../utils/dates.js';
 import { escapeRegex } from '../utils/escapeRegex.js';
+import { moveToStatus } from '../utils/history.js';
 import { normalise } from '../utils/normalise.js';
 
 // _id breaks ties, so rows with equal values cannot repeat or go missing between pages.
@@ -116,4 +117,53 @@ export async function list(userId, query) {
     Application.countDocuments(filter),
   ]);
   return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+const MAX_INTERVIEWS = 10;
+
+const invalidState = (message) => new ApiError(409, message, { code: 'INVALID_STATE' });
+
+async function findWritable(userId, id) {
+  const application = await findOwned(userId, id);
+  assertNotArchived(application);
+  return application;
+}
+
+function findInterview(application, interviewId) {
+  const interview = application.interviews.id(interviewId);
+  if (!interview) throw new ApiError(404, 'Interview not found.', { code: 'NOT_FOUND' });
+  return interview;
+}
+
+/** @throws {ApiError} INVALID_STATE, LIMIT_REACHED, ARCHIVED */
+export async function addInterview(userId, id, body) {
+  const application = await findWritable(userId, id);
+  if (application.status === 'wishlist') throw invalidState('Mark it applied first.');
+  if (FINAL_STATUSES.includes(application.status)) {
+    throw invalidState('This application is closed. Reopen it to add an interview.');
+  }
+  if (application.interviews.length >= MAX_INTERVIEWS) {
+    throw new ApiError(409, `An application can have at most ${MAX_INTERVIEWS} interviews.`, {
+      code: 'LIMIT_REACHED',
+    });
+  }
+
+  application.interviews.push(withoutNulls(body));
+  if (['applied', 'screening'].includes(application.status)) {
+    moveToStatus(application, 'interviewing', 'Interview added');
+  }
+  return application.save();
+}
+
+export async function updateInterview(userId, id, interviewId, patch) {
+  const application = await findWritable(userId, id);
+  findInterview(application, interviewId).set(withoutNulls(patch));
+  return application.save();
+}
+
+/** The status stays where it is: deleting a round does not undo having interviewed. */
+export async function removeInterview(userId, id, interviewId) {
+  const application = await findWritable(userId, id);
+  findInterview(application, interviewId).deleteOne();
+  return application.save();
 }

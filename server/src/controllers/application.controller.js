@@ -24,3 +24,25 @@ export async function remove(req, res) {
   await applicationService.remove(req.user.id, req.params.id);
   sendSuccess(res, { message: 'Application deleted', data: { id: req.params.id } });
 }
+
+export async function addInterview(req, res) {
+  const application = await applicationService.addInterview(req.user.id, req.params.id, req.body);
+  sendSuccess(res, { status: 201, message: 'Interview added', data: application });
+}
+
+export async function updateInterview(req, res) {
+  const { id, interviewId } = req.params;
+  const application = await applicationService.updateInterview(
+    req.user.id,
+    id,
+    interviewId,
+    req.body,
+  );
+  sendSuccess(res, { message: 'Interview updated', data: application });
+}
+
+export async function removeInterview(req, res) {
+  const { id, interviewId } = req.params;
+  const application = await applicationService.removeInterview(req.user.id, id, interviewId);
+  sendSuccess(res, { message: 'Interview removed', data: application });
+}

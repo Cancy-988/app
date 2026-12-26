@@ -8,11 +8,13 @@ import {
   listQuerySchema,
   updateApplicationSchema,
 } from '../schemas/application.schema.js';
+import { createInterviewSchema, updateInterviewSchema } from '../schemas/interview.schema.js';
 
 export const applicationRouter = Router();
 
 applicationRouter.use(authRequired);
 applicationRouter.param('id', checkId);
+applicationRouter.param('interviewId', checkId);
 
 applicationRouter
   .route('/')
@@ -23,3 +25,13 @@ applicationRouter
   .get(applicationController.getOne)
   .patch(validate(updateApplicationSchema), applicationController.update)
   .delete(applicationController.remove);
+
+applicationRouter.post(
+  '/:id/interviews',
+  validate(createInterviewSchema),
+  applicationController.addInterview,
+);
+applicationRouter
+  .route('/:id/interviews/:interviewId')
+  .patch(validate(updateInterviewSchema), applicationController.updateInterview)
+  .delete(applicationController.removeInterview);

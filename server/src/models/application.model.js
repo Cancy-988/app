@@ -16,6 +16,20 @@ import { formatDateOnly, parseDateOnly } from '../utils/dates.js';
 const normalise = (text) => text.trim().toLowerCase().replace(/\s+/g, ' ');
 
 // Has its own _id (returned as `id`) because the client lists and edits individual interviews.
+// An empty value clears the field. Anything else that is not a real calendar date becomes an
+// Invalid Date, which Mongoose refuses, so the value already stored is not lost.
+const toDateOnly = (value) => {
+  if (value === '') return null;
+  if (value === undefined || value === null) return value;
+  return parseDateOnly(value) ?? new Date(Number.NaN);
+};
+
+const dateOnly = {
+  type: Date,
+  set: toDateOnly,
+  cast: '{PATH} must be a valid date (YYYY-MM-DD)',
+};
+
 const interviewSchema = new mongoose.Schema(
   {
     round: { type: String, required: true, trim: true, minlength: 1, maxlength: 80 },
@@ -94,15 +108,13 @@ const applicationSchema = new mongoose.Schema(
     compensation: { type: compensationSchema, default: undefined },
     status: { type: String, enum: STATUSES, default: 'applied' },
     appliedOn: {
-      type: Date,
-      set: parseDateOnly,
+      ...dateOnly,
       required: function () {
         return this.status !== 'wishlist';
       },
     },
     nextFollowUpOn: {
-      type: Date,
-      set: parseDateOnly,
+      ...dateOnly,
       validate: {
         validator: function (value) {
           return value == null || this.appliedOn == null || value >= this.appliedOn;

@@ -99,3 +99,31 @@ describe('duplicate active-application index', () => {
     ).resolves.toBeDefined();
   });
 });
+
+describe('invalid date strings', () => {
+  const invalid = ['2026-02-30', 'tomorrow', '12/28/2026', '2026-12-28T10:00:00Z'];
+
+  it.each(invalid)('refuses %s and keeps the saved follow-up date', async (value) => {
+    const doc = await makeDoc({ nextFollowUpOn: '2026-12-10' }).save();
+
+    doc.nextFollowUpOn = value;
+
+    await expect(doc.validate()).rejects.toThrow(/nextFollowUpOn must be a valid date/);
+    expect(doc.toJSON().nextFollowUpOn).toBe('2026-12-10');
+  });
+
+  it('says an invalid appliedOn is invalid, even on a wishlist item', async () => {
+    const doc = makeDoc({ status: 'wishlist', appliedOn: 'soon' });
+
+    await expect(doc.validate()).rejects.toThrow(/appliedOn must be a valid date/);
+  });
+
+  it.each([null, ''])('still lets %j clear the follow-up date', async (value) => {
+    const doc = await makeDoc({ nextFollowUpOn: '2026-12-10' }).save();
+
+    doc.nextFollowUpOn = value;
+    await doc.save();
+
+    expect(doc.toJSON().nextFollowUpOn).toBeNull();
+  });
+});

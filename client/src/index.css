@@ -1,1 +1,62 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/space-grotesk';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f3f4f1;
+  --card: #ffffff;
+  --muted: #f0f1ee;
+  --border: #dcdee1;
+  --foreground: #25282d;
+  --muted-foreground: #5f646b;
+  --ok: #13802c;
+  --danger: #b3261e;
+  --warn: #8f5300;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0f1216;
+  --card: #181b1f;
+  --muted: #212429;
+  --border: rgb(255 255 255 / 0.12);
+  --foreground: #f2f2f0;
+  --muted-foreground: #9b9fa5;
+  --ok: #28c244;
+  --danger: #f2706b;
+  --warn: #e6a23c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

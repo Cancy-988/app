@@ -1,25 +1,48 @@
-import { useEffect, useState } from 'react';
-import { fetchHealth } from '@/lib/api.js';
-
-const MESSAGES = {
-  loading: 'Checking the server…',
-  ok: 'Server and database are connected.',
-  error: "We can't reach the server. Check your connection and try again.",
-};
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AppShell from '@/components/layout/AppShell.jsx';
+import { ErrorState, PageLoading } from '@/components/ui/States.jsx';
+import { useAuth } from '@/context/auth.js';
+import ApplicationDetailPage from '@/pages/ApplicationDetailPage.jsx';
+import ApplicationNewPage from '@/pages/ApplicationNewPage.jsx';
+import ApplicationsPage from '@/pages/ApplicationsPage.jsx';
+import DashboardPage from '@/pages/DashboardPage.jsx';
+import LoginPage from '@/pages/LoginPage.jsx';
+import NotFoundPage from '@/pages/NotFoundPage.jsx';
+import RegisterPage from '@/pages/RegisterPage.jsx';
+import SettingsPage from '@/pages/SettingsPage.jsx';
+import { ProtectedRoute, PublicOnlyRoute } from '@/routes/Guards.jsx';
 
 export default function App() {
-  const [state, setState] = useState('loading');
+  const { isLoading, isError, retry } = useAuth();
 
-  useEffect(() => {
-    fetchHealth()
-      .then(() => setState('ok'))
-      .catch(() => setState('error'));
-  }, []);
+  // Wait for the session check, so a signed-in user never sees the login page flash by.
+  if (isLoading) return <PageLoading />;
+  if (isError) {
+    return (
+      <ErrorState
+        message="We can't reach the server. Check your connection and try again."
+        onRetry={retry}
+      />
+    );
+  }
 
   return (
-    <main className="p-8">
-      <h1 className="text-lg font-semibold">ApplyTrail</h1>
-      <p role="status">{MESSAGES[state]}</p>
-    </main>
+    <Routes>
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/applications" element={<ApplicationsPage />} />
+          <Route path="/applications/new" element={<ApplicationNewPage />} />
+          <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
+      </Route>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }

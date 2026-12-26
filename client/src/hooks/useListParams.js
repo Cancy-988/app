@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { JOB_TYPES, STATUSES, WORK_MODES } from '@/lib/constants.js';
 
 const DEFAULTS = {
+  view: 'list',
   q: '',
   status: '',
   jobType: '',
@@ -15,6 +16,7 @@ const SORTS = ['-updatedAt', 'updatedAt', '-appliedOn', 'appliedOn', 'company', 
 
 // A hand-edited address falls back to the default instead of showing an error.
 const VALID = {
+  view: (value) => value === 'list' || value === 'board',
   q: (value) => value.length <= 100,
   status: (value) => value.split(',').every((status) => STATUSES.includes(status)),
   jobType: (value) => JOB_TYPES.includes(value),

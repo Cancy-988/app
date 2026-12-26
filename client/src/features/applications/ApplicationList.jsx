@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Avatar from '@/components/ui/Avatar.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { EmptyState } from '@/components/ui/States.jsx';
 import StatusChip from '@/components/ui/StatusChip.jsx';
@@ -56,7 +57,8 @@ export default function ApplicationList({ data, onPage }) {
               to={`/applications/${item.id}`}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 py-3 hover:bg-muted"
             >
-              <span className="min-w-0 flex-1 basis-48">
+              <Avatar name={item.company} />
+              <span className="min-w-0 flex-1 basis-40">
                 <span className="block truncate font-semibold">{item.company}</span>
                 <span className="block truncate text-muted-foreground">{item.role}</span>
               </span>

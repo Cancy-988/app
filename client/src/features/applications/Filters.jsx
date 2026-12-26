@@ -13,7 +13,7 @@ const SORTS = [
 ];
 const CLOSED = CLOSED_STATUSES.join(',');
 
-export default function Filters({ params, setParams }) {
+export default function Filters({ params, setParams, board }) {
   const [text, setText] = useState(params.q);
   const [seen, setSeen] = useState(params.q);
   // Keep the box in step when the address changes (back button, "Clear filters").
@@ -46,11 +46,13 @@ export default function Filters({ params, setParams }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <Field label="Status" {...select('status')}>
-        <option value="">All</option>
-        <Options values={STATUSES} />
-        <option value={CLOSED}>Closed</option>
-      </Field>
+      {!board && (
+        <Field label="Status" {...select('status')}>
+          <option value="">All</option>
+          <Options values={STATUSES} />
+          <option value={CLOSED}>Closed</option>
+        </Field>
+      )}
       <Field label="Job type" {...select('jobType')}>
         <option value="">All</option>
         <Options values={JOB_TYPES} />
@@ -59,17 +61,21 @@ export default function Filters({ params, setParams }) {
         <option value="">All</option>
         <Options values={WORK_MODES} />
       </Field>
-      <Field label="Sort" {...select('sort')}>
-        {SORTS.map(([value, text_]) => (
-          <option key={value} value={value}>
-            {text_}
-          </option>
-        ))}
-      </Field>
-      <Field label="Show" {...select('archived')}>
-        <option value="false">Active list</option>
-        <option value="true">Archived</option>
-      </Field>
+      {!board && (
+        <>
+          <Field label="Sort" {...select('sort')}>
+            {SORTS.map(([value, name]) => (
+              <option key={value} value={value}>
+                {name}
+              </option>
+            ))}
+          </Field>
+          <Field label="Show" {...select('archived')}>
+            <option value="false">Active list</option>
+            <option value="true">Archived</option>
+          </Field>
+        </>
+      )}
       {filtered && (
         <Button
           variant="ghost"

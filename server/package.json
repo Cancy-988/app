@@ -10,6 +10,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "test": "vitest run",
+    "seed": "node scripts/seed.js",
     "test:tz": "node scripts/test-timezones.js",
     "lint": "eslint . && prettier --check ."
   },

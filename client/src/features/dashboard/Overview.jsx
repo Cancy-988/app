@@ -1,13 +1,17 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns';
+import { Activity, BellRing, CalendarClock, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Panel from '@/components/ui/Panel.jsx';
 import { STATUS_DOTS, STATUSES } from '@/lib/constants.js';
 import { formatDateTime, formatDay, label } from '@/lib/format.js';
 
-function Figure({ name, value, note }) {
+function Figure({ name, value, note, Icon }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-[12.5px] text-muted-foreground">{name}</p>
+      <div className="flex items-center justify-between gap-2 text-muted-foreground">
+        <p className="text-[12.5px]">{name}</p>
+        <Icon size={18} aria-hidden="true" />
+      </div>
       <p className="font-display text-3xl font-semibold tabular-nums">{value}</p>
       <p className="text-xs text-muted-foreground">{note}</p>
     </div>
@@ -24,6 +28,7 @@ function dueText({ state, nextFollowUpOn }) {
 function Funnel({ byStatus }) {
   const rows = STATUSES.filter((status) => byStatus[status] > 0);
   const largest = Math.max(...rows.map((status) => byStatus[status]));
+  const total = rows.reduce((sum, status) => sum + byStatus[status], 0);
   return (
     <Panel title="By status">
       <ul>
@@ -37,11 +42,14 @@ function Funnel({ byStatus }) {
               <span className="w-24">{label(status)}</span>
               <span className="h-1.5 flex-1 rounded-full bg-muted">
                 <span
-                  className="block h-full rounded-full bg-foreground"
+                  className={`block h-full rounded-full ${STATUS_DOTS[status]}`}
                   style={{ width: `${(byStatus[status] / largest) * 100}%` }}
                 />
               </span>
               <span className="w-8 text-right tabular-nums">{byStatus[status]}</span>
+              <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">
+                {Math.round((byStatus[status] / total) * 100)}%
+              </span>
             </Link>
           </li>
         ))}
@@ -53,7 +61,14 @@ function Funnel({ byStatus }) {
 function Weekly({ weekly }) {
   const largest = Math.max(1, ...weekly.map((week) => week.count));
   return (
-    <Panel title="Applications per week">
+    <Panel
+      title="Applications per week"
+      action={
+        <span className="text-xs text-muted-foreground">
+          {weekly.reduce((sum, week) => sum + week.count, 0)} in 8 weeks
+        </span>
+      }
+    >
       <ul className="flex h-36 items-end gap-2">
         {weekly.map((week, index) => (
           <li
@@ -108,10 +123,21 @@ export default function Overview({ stats }) {
   return (
     <div className="grid gap-2">
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Figure name="Active" value={totals.active} note={`of ${totals.all} tracked`} />
-        <Figure name="Interviews this week" value={upcomingInterviews.length} note="next 7 days" />
-        <Figure name="Follow-ups due" value={due} note="today or overdue" />
         <Figure
+          Icon={Activity}
+          name="Active"
+          value={totals.active}
+          note={`of ${totals.all} tracked`}
+        />
+        <Figure
+          Icon={CalendarClock}
+          name="Interviews this week"
+          value={upcomingInterviews.length}
+          note="next 7 days"
+        />
+        <Figure Icon={BellRing} name="Follow-ups due" value={due} note="today or overdue" />
+        <Figure
+          Icon={Trophy}
           name="Offers"
           value={totals.byStatus.offer + totals.byStatus.accepted}
           note={responseRate === null ? 'no responses yet' : `response rate ${responseRate}%`}

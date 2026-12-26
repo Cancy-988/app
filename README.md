@@ -2,6 +2,8 @@
 
 A job and internship application tracker built with MongoDB, Express, React and Node.
 
+**Live demo:** https://applytrail-fkyf.onrender.com (register a free account; the first visit can take about a minute while the server wakes up)
+
 ![Dashboard with totals, response rate, weekly activity and follow-ups](assets/screenshots/dashboard.png)
 
 ## The problem
@@ -207,7 +209,7 @@ The last full run had 267 server tests and 23 client tests passing. Server tests
 - Unsaved form input is lost if the page is reloaded.
 - No email reminders and no import. English only.
 - The client is built as one bundle of about 630 kB, with no code splitting.
-- There is no hosted demo.
+- The live demo runs on a free plan, so it sleeps when unused.
 - The server tests have twice failed on a first run and passed on reruns. The cause is not known yet.
 
 ## AI development experience

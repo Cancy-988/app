@@ -61,7 +61,7 @@ const editableFields = {
   notes: clearable(text('Notes', 2000)),
 };
 
-function checkAppliedOnNotInFuture({ appliedOn }, context) {
+export function checkAppliedOnNotInFuture({ appliedOn }, context) {
   // One day of slack, because the user's calendar can be ahead of UTC.
   if (appliedOn && parseDateOnly(appliedOn) > addDays(todayUTC(), 1)) {
     context.addIssue({

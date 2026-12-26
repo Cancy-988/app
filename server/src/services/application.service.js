@@ -92,7 +92,13 @@ export async function changeStatus(userId, id, { to, note, appliedOn }) {
   const from = application.status;
   assertTransition(from, to);
 
-  if (from === 'wishlist') application.appliedOn = appliedOn ?? todayUTC();
+  if (from === 'wishlist') {
+    application.appliedOn = appliedOn ?? todayUTC();
+    // A follow-up date set back on the wishlist can predate the applied date we just set.
+    if (application.nextFollowUpOn && application.nextFollowUpOn < application.appliedOn) {
+      application.nextFollowUpOn = undefined;
+    }
+  }
   moveToStatus(application, to, note);
   if (FINAL_STATUSES.includes(to)) application.nextFollowUpOn = undefined;
 

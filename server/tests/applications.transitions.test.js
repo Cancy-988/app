@@ -75,6 +75,30 @@ describe('side effects of leaving wishlist', () => {
 
     expect(response.body.data.appliedOn).toBe(today());
   });
+
+  it('clears a follow-up date that is now before the new applied date, instead of failing', async () => {
+    const agent = await signedIn();
+    const { id } = await addApplication(agent, {
+      status: 'wishlist',
+      nextFollowUpOn: '2026-01-01',
+    });
+
+    const response = await agent.post(`${URL}/${id}/status`).send({ to: 'applied' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.nextFollowUpOn).toBeNull();
+  });
+
+  it('refuses an appliedOn more than a day in the future, same as create', async () => {
+    const { agent, id } = await applicationAt('wishlist');
+
+    const response = await agent
+      .post(`${URL}/${id}/status`)
+      .send({ to: 'applied', appliedOn: '2030-01-01' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.errors[0].field).toBe('appliedOn');
+  });
 });
 
 describe('nextFollowUpOn on final statuses', () => {

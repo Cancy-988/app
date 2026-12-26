@@ -164,7 +164,7 @@ const applicationSchema = new mongoose.Schema(
           outcome: interview.outcome,
           notes: interview.notes,
         })),
-        statusHistory: application.statusHistory.map((entry) => ({
+        statusHistory: application.statusHistory?.map((entry) => ({
           from: entry.from,
           to: entry.to,
           at: entry.at,

@@ -95,3 +95,31 @@ export const updateApplicationSchema = z
   .partial()
   .refine((body) => Object.keys(body).length > 0, 'Nothing to update')
   .superRefine(checkAppliedOnNotInFuture);
+
+export const SORT_OPTIONS = [
+  '-updatedAt',
+  'updatedAt',
+  '-appliedOn',
+  'appliedOn',
+  'company',
+  '-company',
+];
+
+// Query values arrive as strings. A repeated key arrives as an array and fails these types.
+export const listQuerySchema = z.strictObject({
+  q: text('Search', 100).optional(),
+  status: z
+    .string()
+    .transform((value) => value.split(','))
+    .pipe(z.array(choice(STATUSES, 'status')))
+    .optional(),
+  jobType: choice(JOB_TYPES, 'job type').optional(),
+  workMode: choice(WORK_MODES, 'work mode').optional(),
+  archived: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  sort: z.enum(SORT_OPTIONS, { error: 'Choose a valid sort order' }).default('-updatedAt'),
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});

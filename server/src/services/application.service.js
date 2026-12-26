@@ -4,6 +4,18 @@ import { FINAL_STATUSES } from '../constants.js';
 import { Application } from '../models/application.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { todayUTC } from '../utils/dates.js';
+import { escapeRegex } from '../utils/escapeRegex.js';
+import { normalise } from '../utils/normalise.js';
+
+// _id breaks ties, so rows with equal values cannot repeat or go missing between pages.
+const SORTS = {
+  '-updatedAt': { updatedAt: -1, _id: -1 },
+  updatedAt: { updatedAt: 1, _id: 1 },
+  '-appliedOn': { appliedOn: -1, _id: -1 },
+  appliedOn: { appliedOn: 1, _id: 1 },
+  company: { companyKey: 1, _id: 1 },
+  '-company': { companyKey: -1, _id: -1 },
+};
 
 const notFound = () => new ApiError(404, 'Application not found.', { code: 'NOT_FOUND' });
 
@@ -77,3 +89,31 @@ export async function remove(userId, id) {
 }
 
 export const removeAllForUser = (userId) => Application.deleteMany({ user: userId });
+
+export function buildListFilter(userId, { q, status, jobType, workMode, archived }) {
+  const filter = { user: userId, archivedAt: archived ? { $ne: null } : null };
+  if (status) filter.status = { $in: status };
+  if (jobType) filter.jobType = jobType;
+  if (workMode) filter.workMode = workMode;
+  if (q) {
+    // The keys are already lowercase, so normalising the search text makes it case-insensitive.
+    const pattern = new RegExp(escapeRegex(normalise(q)));
+    filter.$or = [{ companyKey: pattern }, { roleKey: pattern }];
+  }
+  return filter;
+}
+
+export async function list(userId, query) {
+  const { sort, page, limit } = query;
+  const filter = buildListFilter(userId, query);
+  const [items, total] = await Promise.all([
+    // Full documents, not lean(), so the model's toJSON shapes list items like single ones.
+    Application.find(filter)
+      .select('-statusHistory')
+      .sort(SORTS[sort])
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Application.countDocuments(filter),
+  ]);
+  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}

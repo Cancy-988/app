@@ -1,6 +1,10 @@
 import * as applicationService from '../services/application.service.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
 
+export async function list(req, res) {
+  sendSuccess(res, { data: await applicationService.list(req.user.id, req.query) });
+}
+
 export async function create(req, res) {
   const application = await applicationService.create(req.user.id, req.body);
   sendSuccess(res, { status: 201, message: 'Application added', data: application });

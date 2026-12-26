@@ -26,3 +26,17 @@ export function formatDateOnly(date) {
   if (!date) return null;
   return date.toISOString().slice(0, 10);
 }
+
+export const todayUTC = () => parseDateOnly(new Date());
+
+export const addDays = (date, days) => {
+  const result = new Date(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result;
+};
+
+export function startOfWeekMonday(date) {
+  const day = parseDateOnly(date);
+  // getUTCDay counts from Sunday; shifting by 6 makes Monday the first day.
+  return addDays(day, -((day.getUTCDay() + 6) % 7));
+}

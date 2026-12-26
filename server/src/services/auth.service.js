@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
 import { User } from '../models/user.model.js';
+import { removeAllForUser } from './application.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -133,5 +134,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
 /** @throws {ApiError} INVALID_CREDENTIALS */
 export async function deleteAccount(userId, { password }) {
   const user = await findUserWithPassword(userId, password);
+  // Applications first: an interruption can leave a user without data, never data without a user.
+  await removeAllForUser(userId);
   await user.deleteOne();
 }

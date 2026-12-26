@@ -11,9 +11,7 @@ import {
   WORK_MODES,
 } from '../constants.js';
 import { formatDateOnly, parseDateOnly } from '../utils/dates.js';
-
-// trim, lowercase, collapse inner whitespace: used for both search and duplicate detection.
-const normalise = (text) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+import { normalise } from '../utils/normalise.js';
 
 // Has its own _id (returned as `id`) because the client lists and edits individual interviews.
 // An empty value clears the field. Anything else that is not a real calendar date becomes an
@@ -109,9 +107,12 @@ const applicationSchema = new mongoose.Schema(
     status: { type: String, enum: STATUSES, default: 'applied' },
     appliedOn: {
       ...dateOnly,
-      required: function () {
-        return this.status !== 'wishlist';
-      },
+      required: [
+        function () {
+          return this.status !== 'wishlist';
+        },
+        'Applied date is required',
+      ],
     },
     nextFollowUpOn: {
       ...dateOnly,

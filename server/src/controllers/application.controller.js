@@ -25,6 +25,21 @@ export async function remove(req, res) {
   sendSuccess(res, { message: 'Application deleted', data: { id: req.params.id } });
 }
 
+export async function changeStatus(req, res) {
+  const application = await applicationService.changeStatus(req.user.id, req.params.id, req.body);
+  sendSuccess(res, { message: 'Status updated', data: application });
+}
+
+export async function archive(req, res) {
+  const application = await applicationService.archive(req.user.id, req.params.id);
+  sendSuccess(res, { message: 'Application archived', data: application });
+}
+
+export async function restore(req, res) {
+  const application = await applicationService.restore(req.user.id, req.params.id);
+  sendSuccess(res, { message: 'Application restored', data: application });
+}
+
 export async function addInterview(req, res) {
   const application = await applicationService.addInterview(req.user.id, req.params.id, req.body);
   sendSuccess(res, { status: 201, message: 'Interview added', data: application });

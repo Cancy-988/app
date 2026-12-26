@@ -9,6 +9,7 @@ import {
   updateApplicationSchema,
 } from '../schemas/application.schema.js';
 import { createInterviewSchema, updateInterviewSchema } from '../schemas/interview.schema.js';
+import { changeStatusSchema } from '../schemas/transition.schema.js';
 
 export const applicationRouter = Router();
 
@@ -25,6 +26,14 @@ applicationRouter
   .get(applicationController.getOne)
   .patch(validate(updateApplicationSchema), applicationController.update)
   .delete(applicationController.remove);
+
+applicationRouter.post(
+  '/:id/status',
+  validate(changeStatusSchema),
+  applicationController.changeStatus,
+);
+applicationRouter.post('/:id/archive', applicationController.archive);
+applicationRouter.post('/:id/restore', applicationController.restore);
 
 applicationRouter.post(
   '/:id/interviews',

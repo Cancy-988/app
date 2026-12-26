@@ -7,6 +7,7 @@ import { todayUTC } from '../utils/dates.js';
 import { escapeRegex } from '../utils/escapeRegex.js';
 import { moveToStatus } from '../utils/history.js';
 import { normalise } from '../utils/normalise.js';
+import { assertTransition } from '../utils/transitions.js';
 
 // _id breaks ties, so rows with equal values cannot repeat or go missing between pages.
 const SORTS = {
@@ -80,6 +81,43 @@ export async function update(userId, id, patch) {
   application.set(withoutNulls(patch));
   if (FINAL_STATUSES.includes(application.status)) application.nextFollowUpOn = undefined;
 
+  return saveUnique(application);
+}
+
+/** @throws {ApiError} ARCHIVED, INVALID_TRANSITION, DUPLICATE_APPLICATION (on reopen) */
+export async function changeStatus(userId, id, { to, note, appliedOn }) {
+  const application = await findOwned(userId, id);
+  assertNotArchived(application);
+
+  const from = application.status;
+  assertTransition(from, to);
+
+  if (from === 'wishlist') application.appliedOn = appliedOn ?? todayUTC();
+  moveToStatus(application, to, note);
+  if (FINAL_STATUSES.includes(to)) application.nextFollowUpOn = undefined;
+
+  return saveUnique(application);
+}
+
+/** Idempotent: archiving an already-archived application just returns it unchanged. */
+export async function archive(userId, id) {
+  const application = await findOwned(userId, id);
+  if (!application.archivedAt) {
+    application.archivedAt = new Date();
+    await application.save();
+  }
+  return application;
+}
+
+/**
+ * Idempotent on an application that is not archived.
+ * @throws {ApiError} DUPLICATE_APPLICATION if another active one now exists
+ */
+export async function restore(userId, id) {
+  const application = await findOwned(userId, id);
+  if (!application.archivedAt) return application;
+
+  application.archivedAt = null;
   return saveUnique(application);
 }
 

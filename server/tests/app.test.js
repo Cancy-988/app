@@ -1,4 +1,7 @@
 // The middleware chain as a client sees it.
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -64,5 +67,24 @@ describe('app middleware', () => {
     expect(response.status).toBe(429);
     expect(response.body.code).toBe('RATE_LIMITED');
     expect(response.headers['retry-after']).toBeDefined();
+  });
+});
+
+describe('serving the built client', () => {
+  const clientDir = mkdtempSync(join(tmpdir(), 'applytrail-client-'));
+  writeFileSync(join(clientDir, 'index.html'), '<div id="root"></div>');
+  const site = createApp({ clientDir });
+
+  it.each(['/', '/dashboard', '/applications/new'])('answers %s with the page', async (path) => {
+    const response = await request(site).get(path);
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('id="root"');
+  });
+
+  it.each(['/api/v1/nowhere', '/assets/missing.js'])('still answers 404 for %s', async (path) => {
+    const response = await request(site).get(path);
+
+    expect(response.status).toBe(404);
   });
 });

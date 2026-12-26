@@ -1,4 +1,6 @@
 // Builds the Express app without listening, so tests can drive it directly.
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -11,7 +13,25 @@ import { notFound } from './middlewares/notFound.js';
 import { createApiLimiter } from './middlewares/rateLimit.js';
 import { createApiRouter } from './routes/index.js';
 
-export function createApp({ apiLimit, authLimit, refreshLimit } = {}) {
+// The React build. In production this API serves it too, so cookies stay on one origin.
+const BUILT_CLIENT = fileURLToPath(new URL('../../client/dist', import.meta.url));
+
+/** Serves the built files, and index.html for page addresses such as /dashboard. */
+function serveClient(app, clientDir) {
+  app.use(express.static(clientDir));
+  app.use((req, res, next) => {
+    const isPage = req.method === 'GET' && !req.path.startsWith('/api') && !extname(req.path);
+    if (!isPage) return next();
+    return res.sendFile(join(clientDir, 'index.html'));
+  });
+}
+
+export function createApp({
+  apiLimit,
+  authLimit,
+  refreshLimit,
+  clientDir = env.NODE_ENV === 'production' ? BUILT_CLIENT : null,
+} = {}) {
   const app = express();
 
   // Behind a host's proxy the real client IP is in X-Forwarded-For. Without a proxy,
@@ -33,6 +53,7 @@ export function createApp({ apiLimit, authLimit, refreshLimit } = {}) {
   app.use(cookieParser());
   app.use(csrfGuard);
   app.use('/api/v1', createApiLimiter(apiLimit), createApiRouter({ authLimit, refreshLimit }));
+  if (clientDir) serveClient(app, clientDir);
   app.use(notFound); // reached only when no route matched
   app.use(errorHandler); // last, so every error above ends up here
 

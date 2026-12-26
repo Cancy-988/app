@@ -1,0 +1,21 @@
+# One free web service: Express serves both the API and the built React app.
+services:
+  - type: web
+    name: applytrail
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix server && npm ci --prefix client --include=dev && npm run build
+    startCommand: npm --prefix server start
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # paste the MongoDB Atlas connection string in the Render dashboard
+      - key: MONGODB_DB_NAME
+        value: applytrail
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true

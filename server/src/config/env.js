@@ -44,7 +44,11 @@ const envSchema = z
  * @returns {{ env: object, problems: null } | { env: null, problems: string[] }}
  */
 export function parseEnv(source) {
-  const result = envSchema.safeParse(source);
+  // Render supplies the site's own address, which is also the client's when one service serves both.
+  const result = envSchema.safeParse({
+    ...source,
+    CLIENT_ORIGIN: source.CLIENT_ORIGIN || source.RENDER_EXTERNAL_URL,
+  });
   if (result.success) return { env: Object.freeze(result.data), problems: null };
 
   const problems = result.error.issues.map((issue) => {

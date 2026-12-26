@@ -144,6 +144,14 @@ npm run dev    # API on port 8000, client on port 5174
 
 Open http://localhost:5174. After seeding you can sign in as `demo@applytrail.dev` with password `demo-pass-1`. This account is for local demos only.
 
+## Deployment
+
+`render.yaml` describes one Render web service: Express serves both the API and the built React app, so sign-in cookies stay on one address.
+
+1. Create a free MongoDB Atlas cluster and a database user. Under Network Access, allow `0.0.0.0/0`, because the free Render service has no fixed address.
+2. In Render, choose **New, then Blueprint**, and connect this repository.
+3. Paste the Atlas connection string as `MONGODB_URI`. Render generates the two secrets.
+
 ## API
 
 All paths start with `/api/v1`. Example requests are in [server/requests.http](server/requests.http).
@@ -200,7 +208,7 @@ The last full run had 267 server tests and 23 client tests passing. Server tests
 - No email reminders and no import. English only.
 - The client is built as one bundle of about 630 kB, with no code splitting.
 - There is no hosted demo.
-- One full test run failed in every server file and passed on two reruns. The cause was not captured.
+- The server tests have twice failed on a first run and passed on reruns. The cause is not known yet.
 
 ## AI development experience
 

@@ -101,3 +101,6 @@ X-Requested-With: ApplyTrail
 ### Delete the application
 DELETE {{base}}/applications/{{id}}
 X-Requested-With: ApplyTrail
+
+### Dashboard numbers
+GET {{base}}/stats/overview

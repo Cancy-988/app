@@ -99,6 +99,52 @@ describe('GET /stats/overview', () => {
     expect(await Application.countDocuments()).toBeGreaterThan(0);
   });
 
+  it('matches a hand-checked data set of six applications', async () => {
+    const agent = await signedIn();
+    await addApplication(agent, { company: 'Wishlist Co', status: 'wishlist' });
+    await addApplication(agent, { company: 'Applied Co', appliedOn: day(0) });
+    await addApplication(agent, {
+      company: 'Screening Co',
+      status: 'screening',
+      appliedOn: day(-7),
+    });
+    await addApplication(agent, { company: 'Offer Co', status: 'offer', appliedOn: day(-14) });
+    await addApplication(agent, {
+      company: 'Rejected Co',
+      status: 'rejected',
+      appliedOn: day(-21),
+    });
+    const withdrawn = await addApplication(agent, { company: 'Withdrawn Co', appliedOn: day(0) });
+    const statusUrl = `/api/v1/applications/${withdrawn.id}/status`;
+    await agent.post(statusUrl).send({ to: 'screening' });
+    await agent.post(statusUrl).send({ to: 'withdrawn' });
+
+    const data = await overview(agent);
+
+    expect(data.totals).toMatchObject({ all: 6, active: 4 });
+    expect(data.totals.byStatus).toEqual({
+      wishlist: 1,
+      applied: 1,
+      screening: 1,
+      interviewing: 0,
+      offer: 1,
+      accepted: 0,
+      rejected: 1,
+      withdrawn: 1,
+    });
+    expect(data.submitted).toBe(5);
+    // Responded = Screening, Offer, Rejected and Withdrawn (it passed through screening
+    // before withdrawing: statusHistory records it, even though the current status is not
+    // in the responded list). Applied never got a reply. 4 / 5 = 80%.
+    expect(data.responseRate).toBe(80);
+    expect(data.offerRate).toBe(20); // only Offer Co ever reached 'offer'. 1 / 5 = 20%.
+
+    const thisWeek = formatDateOnly(startOfWeekMonday(todayUTC()));
+    expect(data.weekly).toHaveLength(8);
+    expect(data.weekly.map((week) => week.count)).toEqual([0, 0, 0, 0, 1, 1, 1, 2]);
+    expect(data.weekly.at(-1)).toEqual({ weekStart: thisWeek, count: 2 });
+  });
+
   it.each(['today=banana', 'today=2020-01-01', 'user=abc'])('rejects ?%s', async (query) => {
     const agent = await signedIn();
 
